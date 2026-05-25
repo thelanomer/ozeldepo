@@ -31,7 +31,10 @@ service cloud.firestore {
 
     // Check if the user ID is either the current logged-in user or their linked partner
     function isFromCouple(userId) {
-      return userId == request.auth.uid || userId == getUserData(request.auth.uid).partnerUid;
+      return userId == request.auth.uid || (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('partnerUid', null)
+      );
     }
 
     // Define isValid[Entity] validations to maintain schema integrity

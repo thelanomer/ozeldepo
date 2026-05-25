@@ -561,15 +561,15 @@ export async function connectPartnerByCode(code: string): Promise<{ success: boo
     // Update partner first
     await updateDoc(partnerUserDoc, {
       partnerUid: currentUid,
-      partnerEmail: auth.currentUser.email,
-      partnerName: auth.currentUser.displayName || auth.currentUser.email?.split("@")[0] || "Sevgili"
+      partnerEmail: auth.currentUser.email || "",
+      partnerName: auth.currentUser.displayName || auth.currentUser.email?.split("@")?.[0] || "Sevgili"
     });
 
     // Update me
     await updateDoc(myUserDoc, {
       partnerUid: partnerData.uid,
-      partnerEmail: partnerData.email,
-      partnerName: partnerData.displayName
+      partnerEmail: partnerData.email || "",
+      partnerName: partnerData.displayName || "Sevgili"
     });
 
     return { success: true, message: "Bağlantı başarıyla kuruldu! 🤍" };
