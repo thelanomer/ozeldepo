@@ -1,0 +1,6 @@
+{
+  "name": "Couple Shared Space",
+  "description": "Sevgilinizle not alabileceğiniz, günlük tutabileceğiniz, anlık fotoğraf ve durum paylaşabileceğiniz, Gemini AI destekli aşk koçu ve günlük sorular barındıran ortak yaşam alanı.",
+  "requestFramePermissions": ["camera", "geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

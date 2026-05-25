@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net First - Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Read the requesting user's profile document (cached, evaluated O(1))
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    // Check if the user ID is either the current logged-in user or their linked partner
+    function isFromCouple(userId) {
+      return userId == request.auth.uid || userId == getUserData(request.auth.uid).partnerUid;
+    }
+
+    // Define isValid[Entity] validations to maintain schema integrity
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() <= 128
+        && data.partnerCode is string && data.partnerCode.size() <= 20;
+    }
+
+    function isValidSharedNote(data) {
+      return data.createdBy is string && data.createdBy.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidDiaryEntry(data) {
+      return data.createdBy is string && data.createdBy.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.content is string && data.content.size() <= 100000
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidStatusUpdate(data) {
+      return data.uid is string && data.uid.size() <= 128
+        && data.activity is string && data.activity.size() <= 200
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidPhotoEntry(data) {
+      return data.createdBy is string && data.createdBy.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.imageUrl is string && data.imageUrl.size() <= 5000000
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidUserLocation(data) {
+      return data.uid is string && data.uid.size() <= 128
+        && data.latitude is number && data.longitude is number
+        && data.isSharing is bool
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidVoiceMessage(data) {
+      return data.createdBy is string && data.createdBy.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.audioData is string && data.audioData.size() <= 10000000
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidMusicState(data) {
+      return data.currentSongId is string && data.currentSongId.size() <= 128
+        && data.isPlaying is bool
+        && data.playbackPosition is number;
+    }
+
+    function isValidQuiz(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.question is string && data.question.size() <= 1000;
+    }
+
+    // 1. UserProfile Match Blocks
+    match /users/{userId} {
+      allow get: if isSignedIn() && isFromCouple(userId);
+      allow list: if isSignedIn() && (
+        resource.data.get('uid', null) == request.auth.uid ||
+        resource.data.get('partnerUid', null) == request.auth.uid ||
+        (resource.data.get('partnerCode', null) != null && resource.data.get('partnerCode', '') != '')
+      );
+      allow create: if isSignedIn() && request.auth.uid == userId 
+        && incoming().uid == userId 
+        && isValidUserProfile(incoming());
+      
+      allow update: if isSignedIn() && (
+        // Case 1: Updating own profile
+        (request.auth.uid == userId && (incoming().get('uid', null) == userId || !incoming().keys().hasAll(['uid'])) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'avatarId', 'partnerUid', 'partnerEmail', 'partnerName'])
+        ))
+        ||
+        // Case 2: Changing partner configuration on partner's document
+        (request.auth.uid != userId && (
+          // Sub-case A: Connecting. Setting current user as partner when partner is unlinked
+          (
+            (existing().get('partnerUid', null) == null || existing().get('partnerUid', null) == "") &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['partnerUid', 'partnerEmail', 'partnerName']) &&
+            incoming().get('partnerUid', null) == request.auth.uid
+          )
+          ||
+          // Sub-case B: Disconnecting. Clearing partnership when they are currently linked with us
+          (
+            existing().get('partnerUid', null) == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['partnerUid', 'partnerEmail', 'partnerName']) &&
+            (incoming().get('partnerUid', null) == null || incoming().get('partnerUid', null) == "")
+          )
+        ))
+      );
+      
+      allow delete: if false; // User profiles are immortal
+    }
+
+    // 2. SharedNotes Match Blocks
+    match /notes/{noteId} {
+      allow get, list: if isSignedIn() && isFromCouple(resource.data.createdBy);
+      allow create: if isSignedIn() && incoming().createdBy == request.auth.uid 
+        && isValidSharedNote(incoming());
+      
+      allow update: if isSignedIn() 
+        && isFromCouple(existing().createdBy)
+        && isValidSharedNote(incoming())
+        && (
+          incoming().diff(existing()).affectedKeys().hasAny(['title', 'content', 'isCompleted', 'isPinned', 'color', 'updatedAt', 'todoItems'])
+        );
+        
+      allow delete: if isSignedIn() && isFromCouple(existing().createdBy);
+    }
+
+    // 3. Diaries Match Blocks
+    match /diaries/{diaryId} {
+      allow get, list: if isSignedIn() && isFromCouple(resource.data.createdBy);
+      allow create: if isSignedIn() && incoming().createdBy == request.auth.uid
+        && isValidDiaryEntry(incoming());
+        
+      allow update: if isSignedIn()
+        && isFromCouple(existing().createdBy)
+        && isValidDiaryEntry(incoming())
+        && (
+          incoming().diff(existing()).affectedKeys().hasAny(['title', 'content', 'mood', 'category', 'imageUrl'])
+        );
+        
+      allow delete: if isSignedIn() && isFromCouple(existing().createdBy);
+    }
+
+    // 4. Status Tickers Match Blocks
+    match /statuses/{userId} {
+      allow get: if isSignedIn() && isFromCouple(userId);
+      allow list: if isSignedIn() && isFromCouple(resource.data.uid);
+      allow create, write, update: if isSignedIn() && request.auth.uid == userId
+        && incoming().uid == request.auth.uid
+        && isValidStatusUpdate(incoming());
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 5. Daily Couple Quiz Match Blocks
+    match /quizzes/{dateId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidQuiz(incoming());
+    }
+
+    // 6. Photo Album Match Blocks
+    match /photos/{photoId} {
+      allow get, list: if isSignedIn() && isFromCouple(resource.data.createdBy);
+      allow create: if isSignedIn() && incoming().createdBy == request.auth.uid 
+        && isValidPhotoEntry(incoming());
+      allow delete: if isSignedIn() && isFromCouple(existing().createdBy);
+    }
+
+    // 7. Location Sharing Match Blocks
+    match /locations/{userId} {
+      allow get: if isSignedIn() && isFromCouple(userId);
+      allow list: if isSignedIn() && isFromCouple(resource.data.uid);
+      allow create, write, update: if isSignedIn() && request.auth.uid == userId
+        && incoming().uid == request.auth.uid
+        && isValidUserLocation(incoming());
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 8. Voice Messages Match Blocks
+    match /voices/{voiceId} {
+      allow get, list: if isSignedIn() && isFromCouple(resource.data.createdBy);
+      allow create: if isSignedIn() && incoming().createdBy == request.auth.uid 
+        && isValidVoiceMessage(incoming());
+      allow delete: if isSignedIn() && isFromCouple(existing().createdBy);
+    }
+
+    // 9. Music Player Synced State Match Blocks
+    match /music/{docId} {
+      allow get, list: if isSignedIn();
+      allow create, write, update: if isSignedIn() && isValidMusicState(incoming());
+    }
+
+    // 10. Realtime App Notifications Match Blocks
+    match /notifications/{notificationId} {
+      allow get, list: if isSignedIn() && (resource == null || resource.data.recipientId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().senderId == request.auth.uid;
+      allow update: if isSignedIn() && existing().recipientId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isSignedIn() && existing().recipientId == request.auth.uid;
+    }
+  }
+}

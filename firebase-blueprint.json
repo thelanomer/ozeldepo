@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Couples app user profiling and partner pairing relationship indicators",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "partnerCode": { "type": "string" },
+        "partnerUid": { "type": "string" },
+        "partnerEmail": { "type": "string" },
+        "partnerName": { "type": "string" },
+        "avatarId": { "type": "string" }
+      },
+      "required": ["uid", "partnerCode"]
+    },
+    "SharedNote": {
+      "title": "SharedNote",
+      "description": "Collab lists, shopping checklists, and pinned letter cards",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "isCompleted": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "color": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" }
+      },
+      "required": ["title", "createdAt", "createdBy"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Private romantic journal entries, photos, and emotion metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "mood": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" }
+      },
+      "required": ["title", "content", "mood", "createdAt", "createdBy"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "User real-time focus activities and heart indicators",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "activity": { "type": "string" },
+        "activityEmoji": { "type": "string" },
+        "customStatus": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "activity", "activityEmoji", "updatedAt"]
+    },
+    "DailyQuiz": {
+      "title": "DailyQuiz",
+      "description": "Pair interactive question and mutual answers comparison board",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "question": { "type": "string" },
+        "answers": { "type": "object" }
+      },
+      "required": ["id", "question", "answers"]
+    },
+    "PhotoAlbumEntry": {
+      "title": "PhotoAlbumEntry",
+      "description": "Couples shared memories and compressed base64 images",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" }
+      },
+      "required": ["title", "imageUrl", "createdAt", "createdBy"]
+    },
+    "UserLocation": {
+      "title": "UserLocation",
+      "description": "Sharing geo coordinates with the partner synchronously",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "isSharing": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "latitude", "longitude", "isSharing", "updatedAt"]
+    },
+    "VoiceMessage": {
+      "title": "VoiceMessage",
+      "description": "Audio diaries and messages that couples leave for each other",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "audioData": { "type": "string" },
+        "title": { "type": "string" },
+        "duration": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" }
+      },
+      "required": ["id", "audioData", "duration", "createdAt", "createdBy"]
+    },
+    "SharedMusicState": {
+      "title": "SharedMusicState",
+      "description": "The synchronized room music coordinates tracking live playlists",
+      "type": "object",
+      "properties": {
+        "currentSongId": { "type": "string" },
+        "isPlaying": { "type": "boolean" },
+        "playbackPosition": { "type": "number" },
+        "lastUpdated": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["currentSongId", "isPlaying", "playbackPosition", "lastUpdated", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User account metrics and partner mapping database"
+    },
+    "/notes/{noteId}": {
+      "schema": "SharedNote",
+      "description": "Shared couples lists, messages, and task boards"
+    },
+    "/diaries/{diaryId}": {
+      "schema": "DiaryEntry",
+      "description": "Shared emotional diaries, milestones, and memory base64 photos"
+    },
+    "/statuses/{userId}": {
+      "schema": "StatusUpdate",
+      "description": "Real-time user status tickers and heartbeats"
+    },
+    "/quizzes/{dateId}": {
+      "schema": "DailyQuiz",
+      "description": "AI prompts of daily questions and submitted options"
+    },
+    "/photos/{photoId}": {
+      "schema": "PhotoAlbumEntry",
+      "description": "The shared memories photo wall log"
+    },
+    "/locations/{userId}": {
+      "schema": "UserLocation",
+      "description": "Synced coordinates displaying relative distances"
+    },
+    "/voices/{voiceId}": {
+      "schema": "VoiceMessage",
+      "description": "Interactive acoustic letters vault"
+    },
+    "/music/{docId}": {
+      "schema": "SharedMusicState",
+      "description": "The current music tracking coordinates document"
+    }
+  }
+}
