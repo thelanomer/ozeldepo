@@ -5,6 +5,8 @@ import {
   updateActivityStatus, 
   handleSignOut, 
   loginWithGoogle, 
+  loginWithEmail,
+  registerWithEmail,
   isMockMode,
   loginMockUser,
   subscribeToNotifications,
@@ -96,6 +98,15 @@ const formatTimeAgo = (dateStr: string) => {
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
+  
+  // Email-based Authentication States
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authDisplayName, setAuthDisplayName] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+
   const [statuses, setStatuses] = useState<Record<string, StatusUpdate>>({});
   const [activeTab, setActiveTab] = useState<"board" | "journal" | "quiz" | "coach" | "profile" | "album" | "location" | "audio">("board");
   
@@ -123,6 +134,36 @@ export default function App() {
   const [letterSuggestions, setLetterSuggestions] = useState<string[]>([]);
   const [isGeneratingLetters, setIsGeneratingLetters] = useState(false);
   const [copiedLetterIndex, setCopiedLetterIndex] = useState<number | null>(null);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    setAuthLoading(true);
+
+    if (!authEmail || !authPassword) {
+      setAuthError("Lütfen tüm alanları doldurunuz.");
+      setAuthLoading(false);
+      return;
+    }
+
+    if (authMode === "register" && !authDisplayName.trim()) {
+      setAuthError("Lütfen bir isim veya takma ad giriniz.");
+      setAuthLoading(false);
+      return;
+    }
+
+    try {
+      if (authMode === "login") {
+        await loginWithEmail(authEmail, authPassword);
+      } else {
+        await registerWithEmail(authEmail, authPassword, authDisplayName);
+      }
+    } catch (err: any) {
+      setAuthError(err.message || "Bir sorun oluştu.");
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Auth subscription to handle session + link profile metadata
@@ -253,24 +294,24 @@ export default function App() {
         <div className="absolute -top-32 -left-32 w-80 h-80 bg-rose-500/20 rounded-full blur-[100px]"></div>
         <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-blue-500/10 rounded-full blur-[100px]"></div>
 
-        <div className="max-w-md w-full text-center space-y-8 bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl relative z-10">
-          <div className="space-y-3">
-            <div className="w-20 h-20 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
-              <Heart className="w-10 h-10 text-rose-400 fill-rose-400/20 heartpulse" />
+        <div className="max-w-md w-full bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl relative z-10 space-y-6">
+          <div className="space-y-3 text-center">
+            <div className="w-16 h-16 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+              <Heart className="w-8 h-8 text-rose-400 fill-rose-400/20 heartpulse" />
             </div>
             
             <h1 className="text-3xl font-serif italic tracking-wider text-rose-100">
               TwoHearts
             </h1>
-            <p className="text-sm font-semibold text-rose-400 uppercase tracking-widest text-[10px]">Sevgililerin Ortak Yaşam Alanı</p>
+            <p className="text-sm font-semibold text-rose-400 uppercase tracking-widest text-[9px]">Sevgililerin Ortak Yaşam Alanı</p>
             <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
               Sevgilinizle aynı uygulamayı paylaşarak anlık durum takibi yapın, ortak notlar alın, günlük tutun ve günlük çift sorularıyla birbirinizi daha derinden keşfedin!
             </p>
           </div>
 
-          <div className="space-y-3 pt-4">
+          <div className="space-y-4 pt-2">
             {isMockMode ? (
-              <div className="space-y-2">
+              <div className="space-y-2 text-center">
                 <button
                   onClick={() => loginMockUser("user-emre")}
                   className="w-full py-3.5 px-4 bg-rose-500/80 hover:bg-rose-500 text-white rounded-2xl font-semibold text-sm tracking-wide shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 border border-rose-400/30"
@@ -283,12 +324,119 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              <button
-                onClick={loginWithGoogle}
-                className="w-full py-3.5 px-4 bg-white/10 hover:bg-white/15 active:bg-white/20 text-white rounded-2xl font-semibold text-sm tracking-wide shadow-sm border border-white/10 transition-all cursor-pointer flex items-center justify-center gap-2"
-              >
-                Google ile Oturum Aç
-              </button>
+              <div className="space-y-4">
+                {/* Custom Auth Tabs */}
+                <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                  <button
+                    onClick={() => {
+                      setAuthMode("login");
+                      setAuthError("");
+                    }}
+                    className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center ${
+                      authMode === "login"
+                        ? "bg-rose-500/20 text-rose-300 border border-gradient"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Giriş Yap (APK / Mobil)
+                  </button>
+                  <button
+                    onClick={() => {
+                      setAuthMode("register");
+                      setAuthError("");
+                    }}
+                    className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center ${
+                      authMode === "register"
+                        ? "bg-rose-500/20 text-rose-300 border border-gradient"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Kayıt Ol (Yeni Hesap)
+                  </button>
+                </div>
+
+                <form onSubmit={handleAuthSubmit} className="space-y-3">
+                  {authMode === "register" && (
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">İsim / Takma Ad</label>
+                      <input
+                        type="text"
+                        placeholder="Örn: Gökçe veya Emre"
+                        value={authDisplayName}
+                        onChange={(e) => setAuthDisplayName(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500/50 transition-colors"
+                      />
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">E-Posta Adresi</label>
+                    <input
+                      type="email"
+                      placeholder="e-posta@ornek.com"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500/50 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Şifre</label>
+                    <input
+                      type="password"
+                      placeholder="••••••"
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500/50 transition-colors"
+                    />
+                  </div>
+
+                  {authError && (
+                    <p className="text-xs text-rose-400 text-center font-medium bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 animate-pulse">
+                      {authError}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full mt-2 py-3 bg-rose-500/80 hover:bg-rose-500 disabled:bg-rose-500/40 text-white rounded-xl font-semibold text-xs tracking-wide shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-rose-400/20"
+                  >
+                    {authLoading ? (
+                      <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    ) : authMode === "login" ? (
+                      "Güvenli Giriş Yap"
+                    ) : (
+                      "Hesabımı Oluştur"
+                    )}
+                  </button>
+                </form>
+
+                <div className="relative flex py-2 items-center">
+                  <div className="flex-grow border-t border-white/5"></div>
+                  <span className="flex-shrink mx-3 text-[9px] text-slate-500 font-bold uppercase tracking-widest text-center">veya</span>
+                  <div className="flex-grow border-t border-white/5"></div>
+                </div>
+
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={loginWithGoogle}
+                    className="w-full py-3 px-4 bg-white/5 hover:bg-white/10 active:bg-white/15 text-white rounded-xl font-medium text-xs tracking-wide shadow-sm border border-white/10 transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-3.5 h-3.5 text-white animate-pulse" viewBox="0 0 24 24">
+                      <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                      <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                      <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                    </svg>
+                    Google ile Oturum Aç (Tarayıcı Linki)
+                  </button>
+                  <p className="text-[9px] text-slate-500 text-center uppercase tracking-wider leading-relaxed">
+                    *Google Girişi Web tarayıcılarda çalışır. APK veya WebView üzerindeyken yukarıdaki <b>E-posta Girişi</b> veya <b>Kayıt Ol</b> bölümlerini kullanın.
+                  </p>
+                </div>
+              </div>
             )}
           </div>
 

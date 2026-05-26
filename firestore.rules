@@ -96,7 +96,7 @@ service cloud.firestore {
 
     // 1. UserProfile Match Blocks
     match /users/{userId} {
-      allow get: if isSignedIn() && isFromCouple(userId);
+      allow get: if isSignedIn();
       allow list: if isSignedIn() && (
         resource.data.get('uid', null) == request.auth.uid ||
         resource.data.get('partnerUid', null) == request.auth.uid ||
@@ -167,6 +167,7 @@ service cloud.firestore {
 
     // 4. Status Tickers Match Blocks
     match /statuses/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
       allow get: if isSignedIn() && isFromCouple(userId);
       allow list: if isSignedIn() && isFromCouple(resource.data.uid);
       allow create, write, update: if isSignedIn() && request.auth.uid == userId
@@ -191,6 +192,7 @@ service cloud.firestore {
 
     // 7. Location Sharing Match Blocks
     match /locations/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
       allow get: if isSignedIn() && isFromCouple(userId);
       allow list: if isSignedIn() && isFromCouple(resource.data.uid);
       allow create, write, update: if isSignedIn() && request.auth.uid == userId

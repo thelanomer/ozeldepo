@@ -2,6 +2,9 @@ import { initializeApp, getApp, getApps } from "firebase/app";
 import { 
   getAuth, 
   signInWithPopup, 
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   GoogleAuthProvider, 
   signOut, 
   onAuthStateChanged, 
@@ -401,7 +404,14 @@ export function subscribeToAuth(callback: (userProfile: UserProfile | null) => v
     };
   } else {
     // Real Firebase Auth
-    return onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
+    let unsubscribeUserObj: (() => void) | null = null;
+    
+    const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
+      if (unsubscribeUserObj) {
+        unsubscribeUserObj();
+        unsubscribeUserObj = null;
+      }
+
       if (!fbUser) {
         callback(null);
         return;
@@ -411,7 +421,7 @@ export function subscribeToAuth(callback: (userProfile: UserProfile | null) => v
       const userRef = doc(db, "users", fbUser.uid);
       
       // Let's listen in real-time to the user's profile database state
-      onSnapshot(userRef, (snapshot) => {
+      unsubscribeUserObj = onSnapshot(userRef, (snapshot) => {
         if (snapshot.exists()) {
           callback(snapshot.data() as UserProfile);
         } else {
@@ -437,6 +447,13 @@ export function subscribeToAuth(callback: (userProfile: UserProfile | null) => v
         handleFirestoreError(error, OperationType.GET, `users/${fbUser.uid}`);
       });
     });
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeUserObj) {
+        unsubscribeUserObj();
+      }
+    };
   }
 }
 
@@ -459,6 +476,58 @@ export async function loginWithGoogle() {
     await signInWithPopup(auth, provider);
   } catch (err) {
     console.error("Auth provider login failure:", err);
+  }
+}
+
+export async function loginWithEmail(email: string, password: string) {
+  if (isMockMode) {
+    const cleanEmail = email.trim().toLowerCase();
+    const uid = cleanEmail.includes("gokce") ? "user-gokce" : "user-emre";
+    loginMockUser(uid);
+    return { success: true };
+  }
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    return { success: true, user: userCredential.user };
+  } catch (err: any) {
+    console.error("Email login failure:", err);
+    let message = "Giriş yaparken bir hata oluştu.";
+    if (err.code === "auth/operation-not-allowed") {
+      message = "E-posta ile giriş yöntemi henüz Firebase panelinizde etkinleştirilmemiş! Lütfen Firebase Console -> Authentication -> Sign-In Method sekmesinden 'Email/Password' seçeneğini aktif edin.";
+    } else if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+      message = "E-posta veya şifre hatalı.";
+    } else if (err.code === "auth/invalid-email") {
+      message = "Geçersiz e-posta formatı.";
+    }
+    throw new Error(message);
+  }
+}
+
+export async function registerWithEmail(email: string, password: string, displayName: string) {
+  if (isMockMode) {
+    const randomUid = "user-" + Math.random().toString(36).substring(2, 8);
+    loginMockUser(randomUid);
+    return { success: true };
+  }
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await updateProfile(userCredential.user, {
+      displayName: displayName.trim()
+    });
+    return { success: true, user: userCredential.user };
+  } catch (err: any) {
+    console.error("Email registration failure:", err);
+    let message = "Kayıt olurken bir hata oluştu.";
+    if (err.code === "auth/operation-not-allowed") {
+      message = "E-posta ile kayıt yöntemi henüz Firebase panelinizde etkinleştirilmemiş! Lütfen Firebase Console -> Authentication -> Sign-In Method sekmesinden 'Email/Password' seçeneğini aktif edin.";
+    } else if (err.code === "auth/email-already-in-use") {
+      message = "Bu e-posta adresi zaten kullanımda.";
+    } else if (err.code === "auth/weak-password") {
+      message = "Şifre çok zayıf (en az 6 karakter olmalıdır).";
+    } else if (err.code === "auth/invalid-email") {
+      message = "Geçersiz e-posta adresi.";
+    }
+    throw new Error(message);
   }
 }
 
