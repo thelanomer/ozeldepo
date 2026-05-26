@@ -1,6 +1,8 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import dotenv from "dotenv";
+import https from "https";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 
@@ -156,6 +158,58 @@ app.post("/api/gemini/letter-help", async (req, res) => {
   }
 });
 
+// Route 4: Audio proxy server-side streaming to bypass client browser CORS limitations
+app.get("/api/audio-proxy", (req, res) => {
+  const targetUrl = req.query.url as string;
+  if (!targetUrl || !targetUrl.startsWith("http")) {
+    return res.status(400).send("Geçersiz URL.");
+  }
+
+  // Set explicit dynamic Access CORS headers to let any browser read this media stream in frame
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "*");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200);
+  }
+
+  // Forward Range requirements from browser HTML5 media controls (seek/skip)
+  const headers: Record<string, string> = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  };
+  if (req.headers.range) {
+    headers["Range"] = req.headers.range;
+  }
+
+  // Stream the media back seamlessly
+  const clientReq = https.get(targetUrl, { headers }, (proxyRes) => {
+    // Pipe back the exact status code
+    res.status(proxyRes.statusCode || 200);
+    
+    // Copy essential media stream headers
+    const copyHeaders = ["content-type", "content-length", "accept-ranges", "content-range"];
+    for (const h of copyHeaders) {
+      if (proxyRes.headers[h]) {
+        res.setHeader(h, proxyRes.headers[h] as string);
+      }
+    }
+
+    proxyRes.pipe(res);
+  });
+
+  clientReq.on("error", (e) => {
+    console.error("Audio proxy streaming error:", e);
+    if (!res.headersSent) {
+      res.status(500).send("Medya yayınlanamadı.");
+    }
+  });
+
+  req.on("close", () => {
+    clientReq.destroy();
+  });
+});
+
 // ----------------------------------------------------
 // VITE OR STATIC FILE HANDLER MIDDLEWARE
 // ----------------------------------------------------
@@ -167,6 +221,20 @@ async function startServer() {
       appType: "spa",
     });
     app.use(vite.middlewares);
+    
+    // Fallback route to serve index.html after applying Vite transforms
+    app.get("*", async (req, res, next) => {
+      const url = req.originalUrl;
+      try {
+        const templatePath = path.resolve(process.cwd(), "index.html");
+        let template = fs.readFileSync(templatePath, "utf-8");
+        template = await vite.transformIndexHtml(url, template);
+        res.status(200).set({ "Content-Type": "text/html" }).end(template);
+      } catch (e: any) {
+        vite.ssrFixStacktrace(e);
+        next(e);
+      }
+    });
   } else {
     // Production Mode
     const distPath = path.join(process.cwd(), "dist");

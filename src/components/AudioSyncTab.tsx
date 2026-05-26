@@ -11,12 +11,14 @@ interface AudioSyncTabProps {
   partnerName: string | null;
 }
 
-// Preset dynamic romantic tracks
+// Preset dynamic romantic tracks with category/genre filters
 const ROMANTIC_PLAYLIST = [
+  // ROMANTİK PİYANO & AKUSTİK
   {
     id: "track-1",
     title: "Sonsuz Aşk (Calm Piano)",
     artist: "Aşk Esintisi Trio",
+    category: "Romantik Piyano",
     url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     color: "from-rose-500/20 to-purple-500/20"
   },
@@ -24,6 +26,7 @@ const ROMANTIC_PLAYLIST = [
     id: "track-2",
     title: "Yıldızlı Gece (Synth Lounge)",
     artist: "Rüya Melodileri",
+    category: "Romantik Piyano",
     url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     color: "from-indigo-500/20 to-sky-500/20"
   },
@@ -31,30 +34,195 @@ const ROMANTIC_PLAYLIST = [
     id: "track-3",
     title: "Sabah Kahvesi (Acoustic Ambient)",
     artist: "Güneşli Gün Tınıları",
+    category: "Romantik Piyano",
     url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
     color: "from-amber-500/20 to-orange-500/20"
   },
   {
     id: "track-4",
-    title: "Sahil Esintisi (Acoustic Solo)",
-    artist: "Ege Rüzgarları",
-    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
-    color: "from-teal-500/20 to-emerald-500/20"
+    title: "İlk Kıvılcım (Sweet Strings)",
+    artist: "Aşk Esintisi Trio",
+    category: "Romantik Piyano",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    color: "from-pink-500/20 to-rose-400/20"
   },
+
+  // LOFI & GECE RİTİMLERİ (Lofi & Chill Beats)
   {
     id: "track-5",
     title: "Gömülü Hatıralar (Lofi Dream)",
     artist: "Nostalji Ritimleri",
+    category: "Lofi & Gece",
     url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
     color: "from-violet-500/20 to-pink-500/20"
+  },
+  {
+    id: "track-6",
+    title: "Gece Islak Sokaklar (Lo-Fi Chill)",
+    artist: "Yağmur Vuruşları",
+    category: "Lofi & Gece",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    color: "from-blue-600/20 to-indigo-700/20"
+  },
+  {
+    id: "track-7",
+    title: "Retro Kalp Atışı (Synth Wave)",
+    artist: "80s Aşkı Ekibi",
+    category: "Lofi & Gece",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    color: "from-fuchsia-600/20 to-indigo-500/20"
+  },
+  {
+    id: "track-8",
+    title: "Yalnız Galaksi (Chill Hop)",
+    artist: "Kozmik Düşler",
+    category: "Lofi & Gece",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    color: "from-cyan-600/20 to-violet-600/20"
+  },
+
+  // DOĞA SESLERİ & RELAX (Nature Sounds & Sleep)
+  {
+    id: "track-9",
+    title: "Pencere Kenarında Yağmur",
+    artist: "Huzur Terapisi",
+    category: "Doğa & Meditasyon",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3",
+    color: "from-emerald-500/20 to-teal-600/20"
+  },
+  {
+    id: "track-10",
+    title: "Şömine Çatırtısı",
+    artist: "Doğa Ses Odası",
+    category: "Doğa & Meditasyon",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3",
+    color: "from-amber-600/20 to-red-600/20"
+  },
+  {
+    id: "track-11",
+    title: "Derin Deniz Dalgaları",
+    artist: "Mavi Dalga Meditasyonu",
+    category: "Doğa & Meditasyon",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3",
+    color: "from-sky-400/20 to-cyan-600/20"
+  },
+  {
+    id: "track-12",
+    title: "Ulu Dağ Rüzgarları",
+    artist: "Sessiz Vadi Klasikleri",
+    category: "Doğa & Meditasyon",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3",
+    color: "from-green-500/20 to-emerald-600/20"
+  },
+
+  // JAZZ CATEGORY
+  {
+    id: "track-13",
+    title: "Gece Yarısı Cazı (Mellow Trumpet)",
+    artist: "Vintage Quartet",
+    category: "Jazz",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    color: "from-yellow-700/25 to-stone-850/20"
+  },
+  {
+    id: "track-14",
+    title: "Yağmurlu Cafe Jazz (Smooth Saxophone)",
+    artist: "Yakamoz Jazz Band",
+    category: "Jazz",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    color: "from-amber-700/20 to-lime-900/15"
+  },
+  {
+    id: "track-15",
+    title: "Sonbahar Yaprakları (Double Bass)",
+    artist: "Flanş Jazz Trio",
+    category: "Jazz",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3",
+    color: "from-orange-850/20 to-red-950/20"
+  },
+
+  // KLASİK CATEGORY
+  {
+    id: "track-16",
+    title: "Ayışığı Senfonisi (Beethoven's Mood)",
+    artist: "Royal Chamber Orchestra",
+    category: "Klasik",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3",
+    color: "from-indigo-650/25 to-sky-900/25"
+  },
+
+  // AKUSTİK CATEGORY
+  {
+    id: "track-17",
+    title: "Sahil Kamp Ateşi (Warm Acoustic)",
+    artist: "Doğa & Gitarları",
+    category: "Akustik",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    color: "from-orange-600/25 to-amber-750/20"
+  },
+  {
+    id: "track-18",
+    title: "Edebiyat Sokakları (Folk Pick)",
+    artist: "Ada Tınısı",
+    category: "Akustik",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3",
+    color: "from-emerald-700/20 to-teal-850/20"
+  },
+
+  // REALİST DOĞAL SESLER (Gerçekçi Çevresel Kayıtlar - Sadece Doğa Sesleri)
+  {
+    id: "track-real-1",
+    title: "Gerçek Odun Çıtırtısı & Şömine (Realist)",
+    artist: "Gerçek Doğa Kaydı",
+    category: "Realist",
+    url: "/api/audio-proxy?url=" + encodeURIComponent("https://archive.org/download/CracklingFireplaceSoundEffect128kbps_201802/Crackling Fireplace Sound Effect 128kbps.mp3"),
+    color: "from-orange-650/30 to-red-950/30"
+  },
+  {
+    id: "track-real-2",
+    title: "Cama Vuran Şiddetli Sağanak Yağmur (Realist)",
+    artist: "Gerçek Doğa Kaydı",
+    category: "Realist",
+    url: "/api/audio-proxy?url=" + encodeURIComponent("https://archive.org/download/NatureSounds_828/Rain.mp3"),
+    color: "from-blue-900/40 to-slate-800/40"
+  },
+  {
+    id: "track-real-3",
+    title: "Kabaran Deniz Dalgaları (Realist)",
+    artist: "Gerçek Okyanus Kaydı",
+    category: "Realist",
+    url: "/api/audio-proxy?url=" + encodeURIComponent("https://archive.org/download/NatureSounds_828/Ocean.mp3"),
+    color: "from-cyan-900/30 to-blue-950/35"
+  },
+  {
+    id: "track-real-4",
+    title: "Sert Esen Fırtına & Rüzgar Uğultusu (Realist)",
+    artist: "Gerçek Rüzgar Atmosferi",
+    category: "Realist",
+    url: "/api/audio-proxy?url=" + encodeURIComponent("https://archive.org/download/NatureSounds_828/Wind.mp3"),
+    color: "from-slate-700/25 to-zinc-900/35"
+  },
+  {
+    id: "track-real-5",
+    title: "Gök Gürültülü Sağanak Yağış (Realist)",
+    artist: "Doğal Atmosfer Sesleri",
+    category: "Realist",
+    url: "/api/audio-proxy?url=" + encodeURIComponent("https://archive.org/download/NatureSounds_828/Thunder.mp3"),
+    color: "from-teal-800/30 to-sky-950/25"
   }
 ];
+
+const MUSIC_CATEGORIES = ["Tümü", "Realist", "Romantik Piyano", "Lofi & Gece", "Doğa & Meditasyon", "Jazz", "Klasik", "Akustik"];
 
 export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTabProps) {
   // Sync state & Local activations
   const [voices, setVoices] = useState<VoiceMessage[]>([]);
   const [musicState, setMusicState] = useState<SharedMusicState | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  
+  // Category filter state
+  const [activeCategory, setActiveCategory] = useState("Realist");
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
   
   // Activated state allows overcoming generic browser autoplay block rules
   const [isRadioActivated, setIsRadioActivated] = useState(false);
@@ -95,7 +263,7 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
     };
   }, []);
 
-  // Sync Local Audio Element with Server Music state updates
+  // Sync Local Audio Element with Server Music state updates (with high precision latency-compensation)
   useEffect(() => {
     if (!audioPlayerRef.current || !musicState || !isRadioActivated) return;
 
@@ -109,25 +277,96 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
       audio.load();
     }
 
-    // Adjust playback positions if drifted by more than 1.5 seconds, or if forceSyncTrigger has changed
+    // High precision latency-compensation calculation
+    let targetTime = musicState.playbackPosition;
+    const isMyUpdate = musicState.updatedBy === currentUserId;
+
+    if (musicState.isPlaying && !isMyUpdate && musicState.lastUpdated) {
+      const serverChangeTime = new Date(musicState.lastUpdated).getTime();
+      const clientNow = Date.now();
+      const latencySeconds = (clientNow - serverChangeTime) / 1000;
+      
+      // If the update was within 5 minutes, speed dial the playback progress to match perfectly
+      if (latencySeconds > 0 && latencySeconds < 300) {
+        targetTime += latencySeconds;
+      }
+    }
+
+    // Determine if we must sync
     const forceSync = musicState.forceSyncTrigger !== undefined && musicState.forceSyncTrigger !== lastSyncTriggerRef.current;
-    const diff = Math.abs(audio.currentTime - musicState.playbackPosition);
-    if (diff > 1.5 || forceSync) {
-      audio.currentTime = musicState.playbackPosition;
+    const diff = Math.abs(audio.currentTime - targetTime);
+
+    // If drift is more than 2.0s or a sync is forced, apply hard seek (otherwise let continuous PLL handle it)
+    if (diff > 2.0 || forceSync) {
+      audio.currentTime = targetTime;
+      audio.playbackRate = 1.0;
       if (forceSync) {
         lastSyncTriggerRef.current = musicState.forceSyncTrigger;
       }
     }
 
-    // Toggle Play / Pause element behavior safely
+    // Play/Pause state matching
     if (musicState.isPlaying) {
       audio.play().catch((err) => {
         console.warn("Autoplay block or playback interruption", err);
       });
     } else {
       audio.pause();
+      audio.playbackRate = 1.0;
     }
-  }, [musicState, isRadioActivated]);
+  }, [musicState, isRadioActivated, currentUserId]);
+
+  // Continuous real-time dual-device phase alignment loop (using client-compensated elapsed time PLL)
+  useEffect(() => {
+    if (!audioPlayerRef.current || !musicState || !isRadioActivated || !musicState.isPlaying) {
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.playbackRate = 1.0;
+      }
+      return;
+    }
+
+    const isMyUpdate = musicState.updatedBy === currentUserId;
+    // We only calibrate/compensate if we are the listener (to match the sender)
+    if (isMyUpdate) return;
+
+    const calibrateInterval = setInterval(() => {
+      const audio = audioPlayerRef.current;
+      if (!audio || audio.paused) return;
+
+      const serverChangeTime = new Date(musicState.lastUpdated).getTime();
+      const clientNow = Date.now();
+      const latencySeconds = (clientNow - serverChangeTime) / 1000;
+
+      if (latencySeconds > 0 && latencySeconds < 7200) { // Limit to 2 hours
+        const expectedTime = musicState.playbackPosition + latencySeconds;
+        const diff = Math.abs(audio.currentTime - expectedTime);
+
+        if (diff > 3.0) {
+          // Large drift: hard sync jump
+          audio.currentTime = expectedTime;
+          audio.playbackRate = 1.0;
+        } else if (diff > 0.15) {
+          // Modern Phase-Locked Loop (PLL) speed adjustment: speeds up or slows down the track
+          // by 5% to perfectly catch up or slow down without audio popping or crackling!
+          if (audio.currentTime < expectedTime) {
+            audio.playbackRate = 1.05; // speed up slightly to match
+          } else {
+            audio.playbackRate = 0.95; // slow down slightly to match
+          }
+        } else {
+          // Locked in near-perfect phase phase (drift < 150ms)
+          audio.playbackRate = 1.0;
+        }
+      }
+    }, 1000);
+
+    return () => {
+      clearInterval(calibrateInterval);
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.playbackRate = 1.0;
+      }
+    };
+  }, [musicState, isRadioActivated, currentUserId]);
 
   // Handle continuous audio position updates periodically
   // We periodically update coordinates ONLY if this browser is the active sender to avoid circular sync updates
@@ -158,12 +397,25 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
     if (!musicState) return;
 
     const nextPlaying = !musicState.isPlaying;
-    const currentPos = audioPlayerRef.current ? audioPlayerRef.current.currentTime : 0;
+    
+    // Auto-align song category: if we are building category filters (e.g., Realist) and play is triggered
+    // but the currently active track is from a different category, snap immediately to the first track of this category
+    let targetSongId = musicState.currentSongId;
+    const activeTrack = ROMANTIC_PLAYLIST.find(t => t.id === targetSongId) || ROMANTIC_PLAYLIST[0];
+    
+    if (nextPlaying && activeCategory !== "Tümü" && activeTrack.category !== activeCategory) {
+      const categorySongs = ROMANTIC_PLAYLIST.filter(t => t.category === activeCategory);
+      if (categorySongs.length > 0) {
+        targetSongId = categorySongs[0].id;
+      }
+    }
+
+    const currentPos = targetSongId !== musicState.currentSongId ? 0 : (audioPlayerRef.current ? audioPlayerRef.current.currentTime : 0);
 
     await updateMusicState({
       isPlaying: nextPlaying,
       playbackPosition: currentPos,
-      currentSongId: musicState.currentSongId
+      currentSongId: targetSongId
     });
   };
 
@@ -175,7 +427,31 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
     await updateMusicState({
       isPlaying: true,
       playbackPosition: 0,
-      currentSongId: trackId
+      currentSongId: trackId,
+      forceSyncTrigger: Math.random() // Make sure both devices instantly snap to 0.0s for the new track
+    });
+  };
+
+  const handleLocalSkipNext = async () => {
+    if (!isRadioActivated) {
+      setIsRadioActivated(true);
+    }
+    if (!musicState) return;
+
+    // Skip within currently filtered category for higher intuitive coherence
+    const filteredPlaylist = ROMANTIC_PLAYLIST.filter(t => activeCategory === "Tümü" || t.category === activeCategory);
+    if (filteredPlaylist.length === 0) return;
+
+    const currentId = musicState.currentSongId;
+    let currentIdx = filteredPlaylist.findIndex(t => t.id === currentId);
+    const nextIdx = (currentIdx + 1) % filteredPlaylist.length;
+    const nextTrack = filteredPlaylist[nextIdx];
+
+    await updateMusicState({
+      isPlaying: true,
+      playbackPosition: 0,
+      currentSongId: nextTrack.id,
+      forceSyncTrigger: Math.random()
     });
   };
 
@@ -470,6 +746,11 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
               <div className="text-center mt-6 space-y-1">
                 <h4 className="text-base font-serif italic text-white font-bold">{currentTrack.title}</h4>
                 <p className="text-[10px] text-slate-450 uppercase tracking-wider font-bold">{currentTrack.artist}</p>
+                {playbackError && (
+                  <div className="mt-2 text-[10px] text-rose-350 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-lg animate-pulse inline-block max-w-[90%]">
+                    {playbackError}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -491,11 +772,12 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
           )}
 
           {/* Synced Controls */}
-          <div className="space-y-3 relative z-10">
+          <div className="space-y-4 relative z-10">
             <div className="flex justify-center items-center gap-4">
               <button
                 onClick={handleLocalTogglePlay}
                 className="w-12 h-12 rounded-full bg-[#16141c] hover:bg-[#1f1c27] text-white flex items-center justify-center border border-white/10 transition-transform active:scale-95 shadow-lg cursor-pointer"
+                title={musicState?.isPlaying ? "Duraklat" : "Oynat"}
               >
                 {musicState?.isPlaying ? (
                   <Pause className="w-5 h-5 text-rose-400 fill-current" />
@@ -503,19 +785,59 @@ export default function AudioSyncTab({ currentUserId, partnerName }: AudioSyncTa
                   <Play className="w-5 h-5 text-emerald-400 fill-current translate-x-0.5" />
                 )}
               </button>
+
+              <button
+                onClick={handleLocalSkipNext}
+                className="w-10 h-10 rounded-full bg-[#16141c]/80 hover:bg-[#1f1c27] text-slate-350 hover:text-white flex items-center justify-center border border-white/5 transition-transform active:scale-95 shadow-md cursor-pointer"
+                title="Sıradaki Şarkıya Geç (Sevgilinle Aynı Anda)"
+              >
+                <SkipForward className="w-4 h-4 text-rose-300" />
+              </button>
             </div>
+
+            {isRadioActivated && (
+              <div className="text-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-[9px] text-emerald-300 font-mono">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Eş Zamanlı Aktif: {musicState?.isPlaying ? "Çalıyor 🎵" : "Duraklatıldı ⏹️"} {musicState?.updatedBy === currentUserId ? "(Sizden)" : "(Ortağınızdan)"}
+                </span>
+              </div>
+            )}
 
             {/* Hidden HTML5 Native Player in background */}
             <audio 
               ref={audioPlayerRef} 
               loop
               preload="auto"
+              onPlay={() => setPlaybackError(null)}
+              onPlaying={() => setPlaybackError(null)}
+              onError={() => {
+                console.error("Audio block error caught");
+                setPlaybackError("Ses yüklenirken bir sorun çıktı, lütfen sevgilinizle radyoyu eşleyin.");
+              }}
             />
 
-            {/* List Selection of Romantic Tracks */}
+            {/* Category selection Tabs */}
+            <div className="flex gap-1 overflow-x-auto scrollbar-none pb-1 border-t border-white/5 pt-2">
+              {MUSIC_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-2.5 py-1 rounded-full text-[9.5px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    activeCategory === cat
+                      ? "bg-rose-500 text-white font-extrabold shadow-sm border border-rose-400/20"
+                      : "bg-black/40 text-slate-400 hover:text-slate-200 border border-white/5"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* List Selection of Romantic Tracks with Filter */}
             <div className="bg-[#100f16]/90 border border-white/5 rounded-2xl p-2 max-h-[140px] overflow-y-auto scrollbar-none space-y-1">
-              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest px-2 pt-1 pb-1.5">Şarkı Listesi (Beraber Seçin)</p>
-              {ROMANTIC_PLAYLIST.map((track) => {
+              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest px-2 pt-1 pb-1.5">Şarkı Listesi ({activeCategory})</p>
+              {ROMANTIC_PLAYLIST.filter(track => activeCategory === "Tümü" || track.category === activeCategory).map((track) => {
                 const isSelected = musicState?.currentSongId === track.id;
                 return (
                   <button
